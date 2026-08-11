@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOAT Soccer Career</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --card-bg: #161f32;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-gold: #f59e0b;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-light); margin: 0; padding: 20px; display: flex; justify-content: center; }
+
+        .app-container { width: 100%; max-width: 700px; display: flex; flex-direction: column; gap: 20px; }
+
+        /* Header e Profilo */
+        .profile-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .badge-container { position: relative; }
+        .club-badge { width: 85px; height: 85px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+
+        .player-info h2 { margin: 0; font-size: 1.5em; font-weight: 700; }
+        .club-name { color: var(--accent-gold); font-weight: 600; font-size: 0.95em; }
+
+        /* Griglia Statistiche */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid #1e293b;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-label { font-size: 0.75em; color: var(--text-dim); text-transform: uppercase; font-weight: 600; }
+        .stat-val { font-size: 1.2em; font-weight: 700; color: var(--text-light); margin-top: 4px; }
+
+        /* Barre Progresso */
+        .progress-box { margin-top: 5px; }
+        .progress-bar-bg { background: #334155; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .progress-fill { height: 100%; width: 50%; transition: width 0.3s ease; }
+
+        /* Navigazione Menù / Schede */
+        .menu-nav { display: flex; gap: 10px; background: var(--card-bg); padding: 6px; border-radius: 12px; border: 1px solid #1e293b; }
+        .nav-btn {
+            flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-dim);
+            font-weight: 600; cursor: pointer; border-radius: 8px; transition: 0.2s;
+        }
+        .nav-btn.active { background: var(--accent-blue); color: #fff; }
+
+        /* Contenuti Schede */
+        .tab-content { display: none; background: var(--card-bg); border-radius: 16px; padding: 20px; border: 1px solid #1e293b; }
+        .tab-content.active { display: flex; flex-direction: column; gap: 12px; }
+
+        /* Pulsanti Azione */
+        .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-act {
+            border: none; padding: 14px; border-radius: 10px; font-weight: 600; color: white;
+            cursor: pointer; transition: transform 0.1s, opacity 0.2s; font-size: 0.85em;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .btn-act:hover { transform: translateY(-2px); opacity: 0.9; }
+        .btn-act:disabled { background: #334155 !important; color: #64748b; cursor: not-allowed; transform: none; }
+
+        /* Log / Console Cronologia */
+        .log-container {
+            background: #050811; border-radius: 12px; padding: 15px; height: 130px;
+            overflow-y: auto; font-family: monospace; font-size: 0.8em; border: 1px solid #1e293b; color: #a7f3d0;
+        }
+
+        .trophy-badge { background: #0f172a; padding: 8px 12px; border-radius: 8px; font-size: 0.85em; border: 1px solid #334155; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header Giocatore -->
+    <div class="profile-card">
+        <div class="badge-container">
+            <img id="club-badge" class="club-badge" src="https://upload.wikimedia.org/wikipedia/it/f/f6/Ostiamare_Lido_Calcio_logo.png" alt="Club">
+        </div>
+        <div class="player-info" style="flex: 1;">
+            <div id="club-title" class="club-name">Ostiamare (Serie D)</div>
+            <h2>Calciatore Pro</h2>
+            
+            <div class="progress-box">
+                <div class="stat-label" style="display:flex; justify-content:space-between;">
+                    <span>Energia</span> <span id="energy-txt">100%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="energy-fill" class="progress-fill" style="width: 100%; background: var(--accent-green);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiche Rapide -->
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Età</div><div class="stat-val" id="age">16</div></div>
+        <div class="stat-card"><div class="stat-label">Overall</div><div class="stat-val" id="ovr" style="color:var(--accent-gold)">50</div></div>
+        <div class="stat-card"><div class="stat-label">Reputazione</div><div class="stat-val" id="rep" style="color:var(--accent-blue)">0</div></div>
+        <div class="stat-card"><div class="stat-label">Gol</div><div class="stat-val" id="goals">0</div></div>
+        <div class="stat-card"><div class="stat-label">Assist</div><div class="stat-val" id="assists">0</div></div>
+        <div class="stat-card"><div class="stat-label">Stagione</div><div class="stat-val" id="season">1</div></div>
+    </div>
+
+    <!-- Menù di Navigazione -->
+    <div class="menu-nav">
+        <button class="nav-btn active" onclick="switchTab('tab-play')">🎮 Gioca</button>
+        <button class="nav-btn" onclick="switchTab('tab-trophies')">🏆 Bacheca</button>
+        <button class="nav-btn" onclick="switchTab('tab-market')">💼 Mercato</button>
+    </div>
+
+    <!-- SCHEDA 1: AZIONI DI GIOCO -->
+    <div id="tab-play" class="tab-content active">
+        <div class="action-grid">
+            <button onclick="train()" class="btn-act" style="background: var(--accent-green);">🏋️ Allenamento (-20% En)</button>
+            <button onclick="rest()" class="btn-act" style="background: #475569;">💤 Riposo Integrale</button>
+        </div>
+        <div class="stat-label" style="margin-top: 10px;">Competizioni Disponibili</div>
+        <div class="action-grid">
+            <button onclick="playMatch('Campionato')" id="btn-league" class="btn-act" style="background: var(--accent-blue);">⚽ Campionato</button>
+            <button onclick="playMatch('Coppa')" id="btn-cup" class="btn-act" style="background: var(--accent-gold);">🏆 Coppa Nazionale</button>
+            <button onclick="playMatch('Europa League')" id="btn-uel" class="btn-act" style="background: #ea580c;">🟠 Europa League</button>
+            <button onclick="playMatch('Champions League')" id="btn-ucl" class="btn-act" style="background: var(--accent-purple);">⭐ Champions League</button>
+        </div>
+        <button onclick="nextSeason()" class="btn-act" style="background: #e11d48; margin-top: 10px;">⏩ Avanza di Stagione</button>
+    </div>
+
+    <!-- SCHEDA 2: TROFEI -->
+    <div id="tab-trophies" class="tab-content">
+        <div class="stat-label">Palmarès Personale</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="trophy-badge">🥇 Titoli Nazionali: <b id="t-league" style="color:#fff;">0</b></div>
+            <div class="trophy-badge">🍷 Coppe Nazionali: <b id="t-cup" style="color:#fff;">0</b></div>
+            <div class="trophy-badge">🟠 Europa League: <b id="t-uel" style="color:#fff;">0</b></div>
+            <div class="trophy-badge">⭐ Champions League: <b id="t-ucl" style="color:#fff;">0</b></div>
+            <div class="trophy-badge" style="grid-column: span 2;">👑 Palloni d'Oro / GOAT: <b id="t-goat" style="color:var(--accent-gold);">0</b></div>
+        </div>
+    </div>
+
+    <!-- SCHEDA 3: CALCIOMERCATO -->
+    <div id="tab-market" class="tab-content">
+        <div class="stat-label">Procuratore & Trasferimenti</div>
+        <p style="font-size:0.85em; color:var(--text-dim); margin: 0;">Aumenta il tuo Overall (OVR) con gli allenamenti e le prestazioni sul campo per sbloccare le offerte dei Top Club europei.</p>
+        <button onclick="checkTransfers()" class="btn-act" style="background: var(--accent-purple);">🔎 Cerca Offerta di Trasferimento</button>
+    </div>
+
+    <!-- Log degli eventi -->
+    <div class="log-container" id="log-box">> Benvenuto nella tua carriera! Scegli un'azione per iniziare.</div>
+</div>
+
+<script>
+    let player = {
+        age: 16, ovr: 50, energy: 100, rep: 0, goals: 0, assists: 0, season: 1, clubIndex: 0, isInjured: false,
+        trophies: { league: 0, cup: 0, uel: 0, ucl: 0, goat: 0 },
+        seasonStats: { goals: 0, points: 0 }
+    };
+
+    const clubs = [
+        { name: "Ostiamare (Serie D)", minOvr: 0, badge: "https://upload.wikimedia.org/wikipedia/it/f/f6/Ostiamare_Lido_Calcio_logo.png", comps: ["Campionato"] },
+        { name: "Pescara (Serie C)", minOvr: 58, badge: "https://upload.wikimedia.org/wikipedia/it/1/1a/Delfino_Pescara_1936_logo.png", comps: ["Campionato", "Coppa"] },
+        { name: "Palermo (Serie B)", minOvr: 66, badge: "https://upload.wikimedia.org/wikipedia/it/2/23/Palermo_FC_logo_2019.png", comps: ["Campionato", "Coppa"] },
+        { name: "Roma (Serie A)", minOvr: 76, badge: "https://upload.wikimedia.org/wikipedia/it/0/09/AS_Roma_Logo_2017.png", comps: ["Campionato", "Coppa", "Europa League"] },
+        { name: "Inter (Serie A)", minOvr: 84, badge: "https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg", comps: ["Campionato", "Coppa", "Champions League"] },
+        { name: "Real Madrid (Top Europe)", minOvr: 89, badge: "https://upload.wikimedia.org/wikipedia/it/8/8b/Real_Madrid_CF_logo.png", comps: ["Campionato", "Coppa", "Champions League"] }
+    ];
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function updateUI() {
+        document.getElementById('age').innerText = player.age;
+        document.getElementById('ovr').innerText = player.ovr;
+        document.getElementById('rep').innerText = player.rep;
+        document.getElementById('goals').innerText = player.goals;
+        document.getElementById('assists').innerText = player.assists;
+        document.getElementById('season').innerText = player.season;
+
+        // Barra Energia
+        let eFill = document.getElementById('energy-fill');
+        eFill.style.width = player.energy + "%";
+        document.getElementById('energy-txt').innerText = player.isInjured ? "INFORTUNATO" : player.energy + "%";
+
+        // Trofei
+        document.getElementById('t-league').innerText = player.trophies.league;
+        document.getElementById('t-cup').innerText = player.trophies.cup;
+        document.getElementById('t-uel').innerText = player.trophies.uel;
+        document.getElementById('t-ucl').innerText = player.trophies.ucl;
+        document.getElementById('t-goat').innerText = player.trophies.goat;
+
+        // Club Attuale
+        let cur = clubs[player.clubIndex];
+        document.getElementById('club-title').innerText = cur.name;
+        document.getElementById('club-badge').src = cur.badge;
+
+        // Abilitazione Pulsanti Competizioni
+        document.getElementById('btn-league').disabled = !cur.comps.includes("Campionato");
+        document.getElementById('btn-cup').disabled = !cur.comps.includes("Coppa");
+        document.getElementById('btn-uel').disabled = !cur.comps.includes("Europa League");
+        document.getElementById('btn-ucl').disabled = !cur.comps.includes("Champions League");
+    }
+
+    function log(msg) {
+        const box = document.getElementById('log-box');
+        box.innerHTML = `> ${msg}<br>` + box.innerHTML;
+    }
+
+    function train() {
+        if (player.isInjured) return log("Sei infortunato! Riposati.");
+        if (player.energy < 20) return log("Troppo stanco!");
+        player.energy -= 20;
+        if (Math.random() < 0.6) {
+            player.ovr += 1; player.rep += 5;
+            log("🚀 Allenamento superato! OVR salito a " + player.ovr);
+        } else { log("Sessione allenamento portata a termine."); }
+        updateUI();
+    }
+
+    function playMatch(comp) {
+        if (player.isInjured) return log("Non puoi giocare infortunato!");
+        if (player.energy < 30) return log("Energia insufficiente!");
+        player.energy -= 30;
+
+        let chance = player.ovr / 110;
+        let g = Math.random() < chance;
+        let a = Math.random() < (chance * 0.6);
+
+        if (g) { player.goals++; player.seasonStats.goals++; player.rep += 10; }
+        if (a) { player.assists++; player.rep += 5; }
+        if (comp === 'Campionato') player.seasonStats.points += (g ? 3 : 1);
+
+        let txt = g && a ? "⚽+🅰️ Gol e Assist!" : g ? "⚽ Gol!" : a ? "🅰️ Assist!" : "Nessun bonus.";
+        log(`[${comp}] ${txt}`);
+        updateUI();
+    }
+
+    function rest() {
+        player.energy = 100; player.isInjured = false;
+        log("Forma fisica recuperata al 100%.");
+        updateUI();
+    }
+
+    function checkTransfers() {
+        let offers = clubs.filter((c, idx) => idx > player.clubIndex && player.ovr >= c.minOvr);
+        if (offers.length > 0) {
+            player.clubIndex = clubs.indexOf(offers[0]);
+            log(`🚨 TRASFERIMENTO! Hai firmato con il **${offers[0].name}**!`);
+        } else { log("Nessuna offerta formale ricevuta."); }
+        updateUI();
+    }
+
+    function nextSeason() {
+        player.age++; player.season++; player.energy = 100;
+        let cur = clubs[player.clubIndex];
+
+        if (player.seasonStats.points >= 12) { player.trophies.league++; log("🏆 Vittoria del Titolo di Categoria!"); }
+        if (cur.comps.includes("Champions League") && player.ovr >= 85 && Math.random() < 0.35) {
+            player.trophies.ucl++; player.rep += 100; log("⭐ Campione d'Europa in Champions League!");
+        }
+        if (player.ovr >= 88 && player.seasonStats.goals >= 8) {
+            player.trophies.goat++; log("👑 PALLONE D'ORO CONSEGNATO!");
+        }
+
+        player.seasonStats.goals = 0; player.seasonStats.points = 0;
+        log(`--- Inizio Stagione ${player.season} ---`);
+        updateUI();
+    }
+
+    updateUI();
+</script>
+</body>
+</html>
